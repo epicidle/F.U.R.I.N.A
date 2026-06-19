@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>F.U.R.I.N.A. Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+
+<body>
+  <div class="dashboard-container">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="assets/Furina LOGO.png" alt="F.U.R.I.N.A Logo" />
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" data-section="graphs" class="active"><span class="material-icons">show_chart</span> Graph</a>
+        <a href="#" data-section="camera"><span class="material-icons">photo_camera</span> Live Camera</a>
+        <a href="#" data-section="controls"><span class="material-icons">smart_toy</span> Controls</a>
+        <a href="#" data-section="weather"><span class="material-icons">cloud</span> Weather History</a>
+        <a href="#" data-section="analytics"><span class="material-icons">analytics</span> Analytics</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <div class="top-bar">
+        <div class="bfar-logo">
+          <img src="https://media1.tenor.com/m/yPo2skMTTh4AAAAC/furina-silly.gif" alt="Furina Logo" />
+          <span class="furinaText">F.U.R.I.N.A.</span>
+        </div>
+
+        <button class="logout-btn">Log Out</button>
+      </div>
+
+      <div id="main-section">
+
+        <div id="graphs-section">
+          <div class="live-data-header">Live Data Readings
+            <button id="toggle-guide" class="help-btn" title="Show Beginner's Guide">❓ Help</button>
+          </div>
+          
+          <!-- Beginner's Guide Panel -->
+          <div id="beginners-guide" class="guide-panel is-hidden">
+            <div class="guide-header">
+              <h2>📘 Beginner's Guide</h2>
+              <button id="close-guide" class="close-guide-btn">✕</button>
+            </div>
+            <div class="guide-content">
+              <div class="guide-section">
+                <h3>🌊 What is F.U.R.I.N.A.?</h3>
+                <p>F.U.R.I.N.A. monitors water quality to detect "Red Tide" - harmful algae blooms that can affect marine life and human health.</p>
+              </div>
+              
+              <div class="guide-section">
+                <h3>📊 Understanding the Colors</h3>
+                <div class="color-guide">
+                  <div class="color-guide-item">
+                    <span class="guide-indicator guide-good">●</span>
+                    <strong>Green</strong> - Values are normal and safe
+                  </div>
+                  <div class="color-guide-item">
+                    <span class="guide-indicator guide-warning">●</span>
+                    <strong>Yellow</strong> - Caution: Values are approaching Red Tide range
+                  </div>
+                  <div class="color-guide-item">
+                    <span class="guide-indicator guide-danger">●</span>
+                    <strong>Red</strong> - Danger: Values indicate possible Red Tide
+                  </div>
+                </div>
+              </div>
+              
+              <div class="guide-section">
+                <h3>🔬 What Do These Measurements Mean?</h3>
+                <div class="measurement-guide">
+                  <div class="measurement-item">
+                    <strong>pH Level (7.5-9.0):</strong>
+                    <p>Measures water acidity. Red tide algae prefer pH 8.0-8.5 (slightly alkaline).</p>
+                    <p class="range-info">• <span class="good">Normal: 7.5-8.0 or 8.5-9.0</span><br>• <span class="danger">Red Tide Risk: 8.0-8.5</span></p>
+                  </div>
+                  <div class="measurement-item">
+                    <strong>Temperature (25-35°C):</strong>
+                    <p>Water temperature in Celsius. Warmer water can promote algae growth.</p>
+                    <p class="range-info">• <span class="good">Normal: 25-29°C or 32-35°C</span><br>• <span class="danger">Red Tide Risk: 29-32°C</span></p>
+                  </div>
+                  <div class="measurement-item">
+                    <strong>Turbidity (0-100 NTU):</strong>
+                    <p>Measures water cloudiness. High turbidity can indicate algae blooms or sediment.</p>
+                    <p class="range-info">• <span class="good">Normal: 0-15 NTU</span><br>• <span class="warning">Caution: 15-20 or 80-100 NTU</span><br>• <span class="danger">Red Tide Risk: 15-80 NTU</span></p>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="guide-section">
+                <h3>⚠️ When Does Red Tide Alert Appear?</h3>
+                <p>The system shows a RED TIDE ALERT when <strong>2 or more</strong> sensor readings are in the danger range at the same time.</p>
+              </div>
+            </div>
+          </div>
+          
+          <div id="red-tide-warning" class="red-tide-warning is-hidden">
+            <div class="warning-content">
+              <span class="material-icons warning-icon">warning</span>
+              <div class="warning-text">
+                <h3>⚠️ RED TIDE ALERT</h3>
+                <p>Current sensor readings indicate high possibility of red tide occurrence. Please take necessary
+                  precautions.</p>
+              </div>
+              <div class="warning-actions">
+                <button id="confirm-red-tide" class="confirm-btn">Confirm Red Tide</button>
+                <button id="dismiss-warning" class="dismiss-btn">
+                  <span class="material-icons">close</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="chart-card">
+              <div class="chart-header">
+                <span class="chart-title">pH Level</span>
+                <button class="info-btn" data-info="ph" title="Click for more info">ℹ️</button>
+              </div>
+              <canvas id="phChart"></canvas>
+              <div class="chart-label">
+                <span class="value-status" id="phStatus">●</span>
+                <span id="phValue" class="sensor-value">--</span>
+                <span class="unit">pH</span>
+              </div>
+              <div class="value-tooltip is-hidden" id="ph-tooltip">
+                <strong>pH Level:</strong> Measures acidity/alkalinity.<br>
+                <span class="good">✓ Safe: 7.5-8.0 or 8.5-9.0</span><br>
+                <span class="danger">⚠ Risk: 8.0-8.5</span>
+              </div>
+            </div>
+            
+            <div class="chart-card">
+              <div class="chart-header">
+                <span class="chart-title">Turbidity</span>
+                <button class="info-btn" data-info="turbidity" title="Click for more info">ℹ️</button>
+              </div>
+              <canvas id="turbidityChart"></canvas>
+              <div class="chart-label">
+                <span class="value-status" id="turbidityStatus">●</span>
+                <span id="turbidityValue" class="sensor-value">--</span>
+                <span class="unit">NTU</span>
+              </div>
+              <div class="value-tooltip is-hidden" id="turbidity-tooltip">
+                <strong>Turbidity:</strong> Water cloudiness.<br>
+                <span class="good">✓ Clear: 0-15 NTU</span><br>
+                <span class="warning">⚠ Watch: 15-20 or 80-100</span><br>
+                <span class="danger">⚠ Risk: 15-80 NTU</span>
+              </div>
+            </div>
+            
+            <div class="chart-card">
+              <div class="chart-header">
+                <span class="chart-title">Temperature</span>
+                <button class="info-btn" data-info="temperature" title="Click for more info">ℹ️</button>
+              </div>
+              <canvas id="temperatureChart"></canvas>
+              <div class="chart-label">
+                <span class="value-status" id="temperatureStatus">●</span>
+                <span id="temperatureValue" class="sensor-value">--</span>
+                <span class="unit">°C</span>
+              </div>
+              <div class="value-tooltip is-hidden" id="temperature-tooltip">
+                <strong>Temperature:</strong> Water warmth.<br>
+                <span class="good">✓ Normal: 25-29°C or 32-35°C</span><br>
+                <span class="danger">⚠ Risk: 29-32°C</span>
+              </div>
+            </div>
+
+            <!-- System Info Card (Updated with Modern Icons) -->
+            <div class="chart-card system-info-card">
+              <h3 class="system-info-title">F.U.R.I.N.A. System Info</h3>
+              <div class="system-info-grid">
+
+                <!-- Item 1: Status -->
+                <div class="sys-item">
+                  <div class="sys-icon-box">
+                    <span class="material-icons">wifi</span>
+                  </div>
+                  <div class="sys-text">
+                    <span class="sys-label">Status</span>
+                    <span class="sys-value online">Online</span>
+                  </div>
+                </div>
+
+                <div class="sys-item">
+                  <div class="sys-icon-box">
+                    <span class="material-icons">place</span>
+                  </div>
+                  <div class="sys-text">
+                    <span class="sys-label">Current Location</span>
+                    <span class="sys-value" id="gpsValue" style="font-size: 1rem;">Catbalogan</span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <div id="weather-section" class="is-hidden">
+
+          <h1 style="margin-bottom: 5px;">Weather History</h1>
+          <p class="status" id="statusMsg" style="color:#aaa; font-size:0.9rem; margin-bottom:20px;">
+            Connecting to Firebase...
+          </p>
+
+          <div class="controls-card" style="width: 100%; max-width: 900px; margin: 0 auto 20px;">
+            <div class="controls-header">
+              <h2>🌧️ Hourly Weather Logs</h2>
+            </div>
+
+            <div style="padding: 20px;">
+              <canvas id="weatherChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Rain Impact Analysis -->
+          <div class="controls-card" style="width: 100%; max-width: 900px; margin: 0 auto;">
+            <div class="controls-header">
+              <h2>💡 Rain Impact on Water Quality</h2>
+            </div>
+            <div style="padding: 20px;">
+              <div id="rain-impact-explanation" style="background: #e3f2fd; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #2196F3;">
+                <h3 style="margin: 0 0 10px 0; color: #1976D2; font-size: 1.1rem;">📖 Understanding the Connection</h3>
+                <p style="margin: 5px 0; color: #555; line-height: 1.6;">
+                  <strong>Why does rain matter?</strong> Rain can increase turbidity (cloudiness) in water by washing sediments into the ocean. 
+                  This is <span style="color: #4CAF50; font-weight: bold;">normal and NOT red tide</span>.
+                </p>
+                <p style="margin: 5px 0; color: #555; line-height: 1.6;">
+                  <strong>Red Tide Alert:</strong> If turbidity is high <span style="color: #f44336; font-weight: bold;">WITHOUT rain</span>, 
+                  it could indicate red tide caused by algae blooms.
+                </p>
+              </div>
+              
+              <div id="correlation-display">
+                <!-- Correlation data will be inserted here -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div id="analytics-section" class="is-hidden">
+          <div class="analytics-content">
+            <h1 style="margin-bottom: 20px;">📊 Water Quality Analytics</h1>
+            
+            <div class="controls-card" style="max-width: 1000px; margin: 0 auto 20px;">
+              <div class="controls-header">
+                <h2>Select Date Range</h2>
+              </div>
+              <div style="padding: 20px; display: flex; gap: 15px; align-items: end; flex-wrap: wrap;">
+                <div>
+                  <label for="start-month" style="display: block; margin-bottom: 5px; color: #aaa;">Start Month:</label>
+                  <input type="month" id="start-month" class="date-input">
+                </div>
+                <div>
+                  <label for="end-month" style="display: block; margin-bottom: 5px; color: #aaa;">End Month:</label>
+                  <input type="month" id="end-month" class="date-input">
+                </div>
+                <button id="analyze-range-btn" class="control-btn">Analyze Range</button>
+                <div id="export-buttons" class="is-hidden" style="display: flex; gap: 10px;">
+                  <button id="export-excel-btn" class="control-btn">📊 Export Excel</button>
+                  <button id="export-pdf-btn-analytics" class="control-btn">📕 Export PDF</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="analytics-results" class="is-hidden">
+              <!-- Summary Statistics -->
+              <div class="controls-card" style="max-width: 1000px; margin: 0 auto 20px;">
+                <div class="controls-header">
+                  <h2>Summary Statistics</h2>
+                </div>
+                <div style="padding: 20px;">
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                    <div class="stat-box">
+                      <div class="stat-label">Total Records</div>
+                      <div class="stat-value" id="stat-total-records">--</div>
+                    </div>
+                    <div class="stat-box">
+                      <div class="stat-label">Red Tide Alerts</div>
+                      <div class="stat-value" id="stat-red-tide-alerts" style="color: #ff4444;">--</div>
+                    </div>
+                    <div class="stat-box">
+                      <div class="stat-label">Days Monitored</div>
+                      <div class="stat-value" id="stat-days-monitored">--</div>
+                    </div>
+                    <div class="stat-box">
+                      <div class="stat-label">Avg Readings/Day</div>
+                      <div class="stat-value" id="stat-avg-per-day">--</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Average Readings -->
+              <div class="controls-card" style="max-width: 1000px; margin: 0 auto 20px;">
+                <div class="controls-header">
+                  <h2>Average Readings</h2>
+                </div>
+                <div style="padding: 20px;">
+                  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                    <div class="reading-card">
+                      <div class="reading-header">pH Level</div>
+                      <div class="reading-stats">
+                        <div><span class="label">Average:</span> <span id="avg-ph">--</span></div>
+                        <div><span class="label">Min:</span> <span id="min-ph">--</span></div>
+                        <div><span class="label">Max:</span> <span id="max-ph">--</span></div>
+                      </div>
+                    </div>
+                    <div class="reading-card">
+                      <div class="reading-header">Temperature (°C)</div>
+                      <div class="reading-stats">
+                        <div><span class="label">Average:</span> <span id="avg-temp">--</span></div>
+                        <div><span class="label">Min:</span> <span id="min-temp">--</span></div>
+                        <div><span class="label">Max:</span> <span id="max-temp">--</span></div>
+                      </div>
+                    </div>
+                    <div class="reading-card">
+                      <div class="reading-header">Turbidity (NTU)</div>
+                      <div class="reading-stats">
+                        <div><span class="label">Average:</span> <span id="avg-turb">--</span></div>
+                        <div><span class="label">Min:</span> <span id="min-turb">--</span></div>
+                        <div><span class="label">Max:</span> <span id="max-turb">--</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Red Tide Incidents -->
+              <div class="controls-card" style="max-width: 1000px; margin: 0 auto 20px;">
+                <div class="controls-header">
+                  <h2>⚠️ Red Tide Alert History</h2>
+                </div>
+                <div style="padding: 20px;">
+                  <div id="red-tide-incidents-list" style="max-height: 400px; overflow-y: auto;">
+                    <!-- Incidents will be populated here -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Data Table -->
+              <div class="controls-card" style="max-width: 1000px; margin: 0 auto;">
+                <div class="controls-header">
+                  <h2>Detailed Records</h2>
+                  <div style="display: flex; gap: 10px; align-items: center;">
+                    <label style="font-size: 0.9rem; color: #aaa;">Sort by:</label>
+                    <select id="sort-column" class="control-select">
+                      <option value="timestamp">Date/Time</option>
+                      <option value="ph">pH</option>
+                      <option value="temperature">Temperature</option>
+                      <option value="turbidity">Turbidity</option>
+                    </select>
+                    <select id="sort-order" class="control-select">
+                      <option value="desc">Highest First</option>
+                      <option value="asc">Lowest First</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="padding: 20px; overflow-x: auto;">
+                  <table id="data-table" class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>pH</th>
+                        <th>Temp (°C)</th>
+                        <th>Turbidity (NTU)</th>
+                        <th>Location</th>
+                        <th>Alert</th>
+                      </tr>
+                    </thead>
+                    <tbody id="data-table-body">
+                      <!-- Data will be populated here -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="camera-section" class="is-hidden">
+          <div class="live-camera-content">
+            <div class="camera-image-container">
+              <div class="camera-image-container">
+                <img id="liveVideo" src="http://172.29.224.167/stream" alt="Live Stream" class="camera-image" crossorigin="anonymous" />
+              </div>
+            </div>
+
+            <div class="water-color-info">
+              <div class="current-color-box">Current Water Color: <span id="waterColorValue"
+                  class="color-green">Fetching...</span></div>
+              <div class="color-legend">
+                <span><span class="legend-dot legend-dot-clear"></span> Clear: Normal</span>
+                <span><span class="legend-dot legend-dot-green"></span> Green: rich in nutrients</span>
+                <span><span class="legend-dot legend-dot-red"></span> Red: possible Red Tide occurrence</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="controls-section" class="is-hidden">
+          <div class="controls-content">
+            <div class="controls-card">
+              <div class="controls-header">
+                <h2>Take Control of F.U.R.I.N.A.</h2>
+              </div>
+              <div class="controls-grid">
+                <div class="control-item" data-command="left">
+                  <div class="control-icon"><span class="material-icons">keyboard_arrow_left</span></div>
+                  <div class="control-label">Turn Left</div>
+                  <div class="control-key">A</div>
+                </div>
+                <div class="control-item" data-command="accelerate">
+                  <div class="control-icon"><span class="material-icons">keyboard_arrow_up</span></div>
+                  <div class="control-label">Accelerate</div>
+                  <div class="control-key">W</div>
+                </div>
+                <div class="control-item" data-command="right">
+                  <div class="control-icon"><span class="material-icons">keyboard_arrow_right</span></div>
+                  <div class="control-label">Turn Right</div>
+                  <div class="control-key">D</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@2.2.1/dist/chartjs-plugin-annotation.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/livechart.js"></script>
+  <script type="module" src="js/servo_control.js"></script>
+
+</body>
+
+</html>

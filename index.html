@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - F.U.R.I.N.A.</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+  <div class="decorative-shape shape-1"></div>
+  <div class="decorative-shape shape-2"></div>
+
+  <div class="login-container">
+    <div class="login-logo">
+      <img src="assets/Furina LOGO.png" alt="F.U.R.I.N.A Logo" />
+    </div>
+    <h1 class="page-title">F.U.R.I.N.A. System</h1>
+    
+    <div class="login-card">
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="email">Enter Email:</label>
+          <input type="email" id="email" placeholder="" required>
+        </div>
+        <div class="form-group">
+          <label for="password">Enter Password:</label>
+          <input type="password" id="password" placeholder="" required>
+        </div>
+        <button type="submit" class="login-btn">Log In</button>
+        <div id="error-message" class="error-msg">Invalid credentials</div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/firebase-init.js"></script>
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "firebase-admin": "^13.6.0",
+    "openmeteo": "^1.2.3"
+  }
+}
